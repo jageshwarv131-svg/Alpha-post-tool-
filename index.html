@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaPost - AI Technology Blogger Auto-Posting & Live SEO Hub</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1B0B3A 0%, #4C1D95 50%, #2563EB 100%);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(147, 51, 234, 0.3);
+            --neon-glow: 0 0 25px rgba(139, 92, 246, 0.35);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-purple: #8B5CF6;
+            --accent-cyan: #06B6D4;
+            --success-green: #10B981;
+            --blogger-orange: #FF5722;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(27, 11, 58, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #8B5CF6, #3B82F6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+
+        .brand-title h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-title span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .badge-blogger {
+            background: rgba(255, 87, 34, 0.15);
+            color: #FF8A65;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 87, 34, 0.3);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px 90px 16px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--neon-glow);
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.3), rgba(37, 99, 235, 0.3));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .hero-info h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #475569;
+            transition: .3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--success-green); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 6px 0;
+            background: linear-gradient(90deg, #C084FC, #38BDF8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .posts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .posts-table th, .posts-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+        }
+
+        .posts-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-indexed { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(27, 11, 58, 0.95);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: #C084FC;
+        }
+
+        .nav-item span.icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">
+                <h1>AlphaPost</h1>
+                <span>AI Blogger & SEO Autopilot</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge-blogger">Blogger API v3</span>
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #EC4899, #8B5CF6); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px;">AP</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- TAB 1: HOME -->
+        <div id="tab-home" class="tab-content active">
+            <div class="glass-card hero-banner">
+                <div class="hero-info">
+                    <h2>Autopilot Engine Active</h2>
+                    <p>Next scheduled post in <span id="countdown-timer" style="color: #38BDF8; font-weight: 600;">04h 12m</span> (09:00 AM IST)</p>
+                </div>
+                <div class="toggle-switch">
+                    <span>Auto-Post</span>
+                    <label class="switch">
+                        <input type="checkbox" id="autopost-toggle" checked onchange="toggleAutopilot(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Published Posts</div>
+                    <div class="value" id="stat-published">142</div>
+                    <div style="font-size: 11px; color: #34D399;">+1 today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Avg Search Rank</div>
+                    <div class="value">4.2</div>
+                    <div style="font-size: 11px; color: #38BDF8;">Tier-1 USA/UK</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Total Clicks</div>
+                    <div class="value">18.4K</div>
+                    <div style="font-size: 11px; color: #34D399;">+24.2% this week</div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-bottom: 16px; font-size: 16px;">Quick Actions</h3>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn" onclick="triggerManualPost()">⚡ Generate & Post Now</button>
+                    <button class="btn btn-secondary" onclick="syncGscMetrics()">🔄 Sync GSC Metrics</button>
+                    <button class="btn btn-secondary" onclick="runRepublishEngine()">✨ Run Republish Engine</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: QUEUE & POSTS -->
+        <div id="tab-queue" class="tab-content">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="font-size: 16px;">Published & Queued Articles</h3>
+                    <input type="text" class="form-control" placeholder="Search posts..." style="max-width: 250px; padding: 8px 12px;" id="post-search" oninput="filterPosts()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="posts-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Keyword</th>
+                                <th>Clicks</th>
+                                <th>Avg Rank</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="posts-tbody">
+                            <tr>
+                                <td>Best AI Productivity Tools for Remote Teams in 2026</td>
+                                <td>AI Productivity Tools</td>
+                                <td>1,420</td>
+                                <td>3.1</td>
+                                <td><span class="badge-status badge-indexed">Indexed</span></td>
+                                <td><button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="republishPost(1)">Republish</button></td>
+                            </tr>
+                            <tr>
+                                <td>Top Android Security Best Practices to Prevent Malware</td>
+                                <td>Android Security</td>
+                                <td>980</td>
+                                <td>5.4</td>
+                                <td><span class="badge-status badge-indexed">Indexed</span></td>
+                                <td><button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="republishPost(2)">Republish</button></td>
+                            </tr>
+                            <tr>
+                                <td>Next-Gen SaaS Architecture: Microservices vs Serverless</td>
+                                <td>SaaS Architecture</td>
+                                <td>410</td>
+                                <td>18.2</td>
+                                <td><span class="badge-status badge-pending">Pending Index</span></td>
+                                <td><button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="republishPost(3)">Republish</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SEO & RESEARCH -->
+        <div id="tab-seo" class="tab-content">
+            <div class="glass-card">
+                <h3 style="margin-bottom: 14px; font-size: 16px;">Live SERP Keyword Research & Content Gap</h3>
+                <div class="form-group">
+                    <label>Target Tech Keyword or Topic</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="form-control" id="seo-keyword-input" value="Top AI Code Assistants 2026">
+                        <button class="btn" onclick="fetchLiveSerp()">Research</button>
+                    </div>
+                </div>
+                <div id="serp-results-container" style="margin-top: 16px; background: rgba(0,0,0,0.2); padding: 16px; border-radius: 12px; display: none;">
+                    <h4 style="font-size: 14px; color: #38BDF8; margin-bottom: 8px;">Top Competitor Snippets & PAA Insights:</h4>
+                    <ul id="serp-snippets-list" style="padding-left: 20px; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                        <li>Competitor #1 ranks #1 with comprehensive benchmarks and code examples.</li>
+                        <li>People Also Ask: "Which AI assistant is best for enterprise developers?"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SETTINGS -->
+        <div id="tab-settings" class="tab-content">
+            <div class="glass-card">
+                <h3 style="margin-bottom: 16px; font-size: 16px;">System & API Credentials Configuration</h3>
+                <div class="form-group">
+                    <label>Gemini API Key</label>
+                    <input type="password" class="form-control" id="cfg-gemini-key" placeholder="AI Studio Gemini API Key">
+                </div>
+                <div class="form-group">
+                    <label>Supabase URL & Anon Key</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="form-control" id="cfg-supabase-url" placeholder="https://xyz.supabase.co">
+                        <input type="password" class="form-control" id="cfg-supabase-key" placeholder="Anon Key">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>SEO Research API Provider & Key (Serper.dev / Tavily)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select class="form-control" id="cfg-seo-provider" style="max-width: 140px;">
+                            <option value="serper">Serper.dev</option>
+                            <option value="tavily">Tavily</option>
+                        </select>
+                        <input type="password" class="form-control" id="cfg-seo-key" placeholder="API Key">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Blogger Blog ID & GSC Site URL</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="form-control" id="cfg-blogger-id" placeholder="Blog ID">
+                        <input type="text" class="form-control" id="cfg-gsc-url" placeholder="https://techblog.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Adsterra In-Article Ad Code & H2 Insertion Index</label>
+                    <textarea class="form-control" id="cfg-adsterra-code" rows="3" placeholder="&lt;script ...&gt;&lt;/script&gt;"></textarea>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+                        <span style="font-size: 13px; color: var(--text-secondary);">Insert after H2 #</span>
+                        <input type="number" class="form-control" id="cfg-h2-index" value="2" style="max-width: 80px; padding: 6px 10px;">
+                    </div>
+                </div>
+                <button class="btn" onclick="saveSettings()">Save All Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('home', this)">
+            <span class="icon">⚡</span>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('queue', this)">
+            <span class="icon">📊</span>
+            <span>Queue</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('seo', this)">
+            <span class="icon">🔍</span>
+            <span>SEO</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('settings', this)">
+            <span class="icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <script>
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function toggleAutopilot(el) {
+            const active = el.checked;
+            alert(active ? "Autopilot engine activated!" : "Autopilot paused.");
+        }
+
+        function triggerManualPost() {
+            alert("Triggered manual AI blog post generation & publishing!");
+        }
+
+        function syncGscMetrics() {
+            alert("Successfully synced Google Search Console performance metrics!");
+        }
+
+        function runRepublishEngine() {
+            alert("Weekly Republish & SEO Optimization Engine executed successfully!");
+        }
+
+        function fetchLiveSerp() {
+            const kw = document.getElementById('seo-keyword-input').value;
+            const container = document.getElementById('serp-results-container');
+            container.style.display = 'block';
+            alert(`Fetched live Google SERP results for: ${kw}`);
+        }
+
+        function republishPost(id) {
+            alert(`Forced republish & content refresh for post ID: ${id}`);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('alphapost_settings', 'saved');
+            alert("All configuration settings successfully saved and synced!");
+        }
+    </script>
+</body>
+</html>

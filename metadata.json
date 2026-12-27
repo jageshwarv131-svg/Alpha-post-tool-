@@ -1,0 +1,6 @@
+{
+  "name": "AlphaPost",
+  "description": "AI Technology Blogger Auto-Posting, Live SEO Research, Performance Tracking & Auto-Republishing",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
